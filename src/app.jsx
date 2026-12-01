@@ -1393,6 +1393,53 @@ const Portada = ({ children }) => (
     {children}
   </div>
 );
+// EL CÓDIGO DE ACCESO: en la web, mientras TXpro esté en pruebas, solo entra
+// quien tenga el código. En la app de Google Play no se pide (allí ya filtra
+// Google con la lista de testers). Es un cierre para la gente normal, no para un
+// programador: los datos siguen sin salir del móvil.
+const ACCESO_KEY = "tc_acceso";
+const ACCESO_PLAY_KEY = "tc_play";
+const ACCESO_HUELLA = "1e19959eb701f79dbe68a5370f61e51e61bf2309c12227d423519b9d15ef28ea"; // sha256("txpro:" + código)
+const PAQUETE_PLAY = "com.txpro.cuentas";
+const limpiarCodigo = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const huellaCodigo = async (t) => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("txpro:" + limpiarCodigo(t))); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join(""); };
+const tieneAcceso = () => {
+  try {
+    if (String(document.referrer || "").startsWith(`android-app://${PAQUETE_PLAY}`)) localStorage.setItem(ACCESO_PLAY_KEY, "1");
+    if (localStorage.getItem(ACCESO_PLAY_KEY) === "1") return true;
+    if (["localhost", "127.0.0.1"].includes(window.location.hostname) && localStorage.getItem("tc_qa_acceso") !== "1") return true;
+    return localStorage.getItem(ACCESO_KEY) === ACCESO_HUELLA;
+  } catch { return true; }
+};
+const Acceso = ({ alEntrar }) => {
+  useTema();
+  const [codigo, setCodigo] = useState("");
+  const [mal, setMal] = useState(false);
+  const [mirando, setMirando] = useState(false);
+  const tieneCuentas = (() => { try { return Object.keys(JSON.parse(localStorage.getItem("tc_days") || "{}")).length > 0; } catch { return false; } })();
+  const entrar = async (e) => {
+    e.preventDefault(); if (!limpiarCodigo(codigo) || mirando) return;
+    setMirando(true);
+    let h = ""; try { h = await huellaCodigo(codigo); } catch {}
+    setMirando(false);
+    if (h === ACCESO_HUELLA) { try { localStorage.setItem(ACCESO_KEY, h); } catch {} alEntrar(); } else setMal(true);
+  };
+  return (
+    <Portada>
+      <form onSubmit={entrar} style={{ ...card, padding: 18, marginTop: 24 }} aria-label="Código de acceso">
+        <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.3, marginBottom: 6 }}>TXpro está en pruebas</div>
+        <div style={{ fontSize: 13.5, color: C.t2, lineHeight: 1.5, marginBottom: 14 }}>Para entrar necesitas el código de acceso. Pídeselo a quien te pasó la app.</div>
+        <input value={codigo} onChange={(e) => { setCodigo(e.target.value); setMal(false); }} placeholder="Código" aria-label="Código" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
+          style={{ width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 12, border: `1.5px solid ${mal ? C.red : C.border}`, background: C.bg, color: C.t1, fontSize: 18, fontWeight: 800, letterSpacing: 2, textAlign: "center", fontFamily: "inherit", outline: "none" }} />
+        {mal && <div role="alert" style={{ fontSize: 13, color: C.red, fontWeight: 700, marginTop: 8, textAlign: "center" }}>Ese código no es. Revísalo.</div>}
+        <button type="submit" disabled={mirando} style={{ width: "100%", marginTop: 12, padding: 14, borderRadius: 12, border: "none", background: C.acc, color: "#1a1d29", fontSize: 16, fontWeight: 900, cursor: "pointer", fontFamily: "inherit" }}>Entrar</button>
+        {tieneCuentas && <div style={{ fontSize: 12.5, color: C.t2, lineHeight: 1.45, marginTop: 12, textAlign: "center" }}>Tus cuentas siguen guardadas en este móvil: las verás en cuanto entres.</div>}
+      </form>
+      <div style={{ fontSize: 12.5, color: C.t3, textAlign: "center", lineHeight: 1.5, marginTop: 16 }}>¿Tienes Android y estás en la prueba? Ábrela desde la app de <strong>Google Play</strong>: allí no hace falta código.</div>
+      <div style={{ textAlign: "center", marginTop: 12 }}><a href="./privacidad.html" style={{ color: C.t3, fontSize: 12, display: "inline-block", padding: 8 }}>Privacidad</a></div>
+    </Portada>
+  );
+};
 // LA ENTRADA: la primera vez se elige cómo se va a usar la app. Aquí irá el
 // inicio de sesión cuando haya cuentas en la nube.
 const Entrada = ({ alElegir }) => {
@@ -1874,6 +1921,7 @@ function Flota({ alCambiarRol }) {
 // LA RAÍZ: decide qué cara se enseña. Si se abre con un enlace de invitación,
 // primero se enseña la invitación.
 function Raiz() {
+  const [dentro, setDentro] = useState(tieneAcceso);
   const [rol, setRol] = useState(leerRol);
   const [vinculo, setVinculo] = useState(leerVinculo);
   const [invitacion, setInvitacion] = useState(leerInvitacion);
@@ -1881,6 +1929,7 @@ function Raiz() {
   const cerrarInvitacion = () => { quitarInvitacionDeLaUrl(); setInvitacion(null); };
   const aceptar = () => { const v = { ...invitacion, desde: todayStr() }; try { localStorage.setItem(VINCULO_KEY, JSON.stringify(v)); } catch {} setVinculo(v); cerrarInvitacion(); cambiar("conductor"); };
   const salirDeFlota = () => { try { localStorage.removeItem(VINCULO_KEY); } catch {} setVinculo(null); };
+  if (!dentro) return <Acceso alEntrar={() => setDentro(true)} />;
   if (!FLOTA_ACTIVA) return <TXpro />;
   if (invitacion) return <Invitacion inv={invitacion} alAceptar={aceptar} alRechazar={cerrarInvitacion} />;
   if (!rol) return <Entrada alElegir={cambiar} />;
