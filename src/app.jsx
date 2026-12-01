@@ -1332,7 +1332,7 @@ const flotaDeEjemplo = () => {
   const hacer = (i, nombre, acuerdo, semilla, libra) => {
     const days = {};
     for (let k = 0; k < 45; k++) {
-      const x = new Date(hoy); x.setDate(hoy.getDate() - k); if (x.getDay() === libra) continue;
+      const x = new Date(hoy); x.setDate(hoy.getDate() - k); if (k > 0 && x.getDay() === libra) continue; // hoy, todos: si no, el día 1 del mes puede salir alguno sin datos
       const r = (k * semilla + i * 11) % 60; const finde = x.getDay() === 5 || x.getDay() === 6 ? 40 : 0;
       days[ymd(x)] = { taximetro: 120 + r + finde, visa: 30 + (r % 40), uber: 30 + (r % 25), uberEfec: 5 + (r % 10), cabify: 10 + (r % 20), cabifyEfec: 0, bolt: 0, boltEfec: 0, fnt9: 0, fncob: 0, carreras: 10 + (r % 7), inicio: "07:00", fin: "16:00" };
     }
