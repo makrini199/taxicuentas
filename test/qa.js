@@ -1241,7 +1241,7 @@ const { chromium } = require('playwright');
   comprobar('un código equivocado no deja entrar', (await pgAc.getByText('TXpro está en pruebas').count()) === 1);
   await pgAc.getByLabel('Código', { exact: true }).fill(' libre-2741 '); await pgAc.getByRole('button', { name: 'Entrar' }).click();
   const entra = await pgAc.waitForSelector('text=Soy conductor', { timeout: 5000 }).then(() => true).catch(() => false);
-  comprobar('con el código bueno entra (da igual mayúsculas, espacios o guiones)', entra);
+  comprobar('con el código bueno entra (da igual mayúsculas, espacios o guiones)', entra, entra ? '' : (await pgAc.evaluate(() => document.body.innerText + ' | ' + JSON.stringify(localStorage) + ' | ' + location.href)).replace(/\s+/g, ' ').slice(0, 300));
   await pgAc.reload({ waitUntil: 'load' });
   const sigue = await pgAc.waitForSelector('text=Soy conductor', { timeout: 5000 }).then(() => true).catch(() => false);
   comprobar('y no lo vuelve a pedir en ese móvil', sigue);
