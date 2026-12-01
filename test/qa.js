@@ -848,7 +848,7 @@ const { chromium } = require('playwright');
   const pf = await cf.newPage(); const errFlota = []; pf.on('pageerror', (e) => errFlota.push(e.message));
   pf.on('dialog', (d) => d.accept());
   await pf.goto('http://localhost:8080/index.html', { waitUntil: 'load' });
-  await pf.waitForSelector('text=¿Cómo vas a usar TXpro?');
+  await pf.waitForSelector('text=Soy conductor');
   comprobar('la primera vez pregunta cómo se va a usar', (await pf.getByRole('button', { name: /Soy conductor/ }).count()) === 1 && (await pf.getByRole('button', { name: /Soy empresa o flota/ }).count()) === 1);
   await pf.getByRole('button', { name: /Soy empresa o flota/ }).click(); await pf.waitForTimeout(300);
   comprobar('la empresa empieza sin conductores', (await pf.getByLabel('Flota vacía').count()) === 1);
@@ -1227,6 +1227,46 @@ const { chromium } = require('playwright');
   await ctxNo.close();
   const swTxt = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
   comprobar('el service worker sabe enseñar el aviso y abrir la app al tocarlo', /addEventListener\("push"/.test(swTxt) && /showNotification/.test(swTxt) && /addEventListener\("notificationclick"/.test(swTxt));
+
+  console.log('\n— CÓDIGO DE ACCESO EN LA WEB —');
+  // En localhost no se pide (para el resto de pruebas); aquí se fuerza como en txpro.app.
+  const ctxAc = await b.newContext({ viewport: { width: 390, height: 800 }, locale: 'es-ES', serviceWorkers: 'block' });
+  await ctxAc.addInitScript(() => { try { localStorage.setItem('tc_qa_acceso', '1'); } catch {} });
+  const pgAc = await ctxAc.newPage(); const errAc = []; pgAc.on('pageerror', (e) => errAc.push(e.message));
+  await pgAc.goto('http://localhost:8080/index.html', { waitUntil: 'load' });
+  await pgAc.waitForSelector('text=TXpro está en pruebas');
+  comprobar('en la web, sin código no se entra', (await pgAc.getByText('INGRESOS DEL DÍA').count()) === 0 && (await pgAc.getByText('Soy conductor').count()) === 0);
+  await pgAc.getByLabel('Código', { exact: true }).fill('TAXI1234'); await pgAc.getByRole('button', { name: 'Entrar' }).click();
+  await pgAc.waitForSelector('text=Ese código no es');
+  comprobar('un código equivocado no deja entrar', (await pgAc.getByText('TXpro está en pruebas').count()) === 1);
+  await pgAc.getByLabel('Código', { exact: true }).fill(' libre-2741 '); await pgAc.getByRole('button', { name: 'Entrar' }).click();
+  const entra = await pgAc.waitForSelector('text=/Soy conductor|INGRESOS DEL DÍA|Facturado/', { timeout: 8000 }).then(() => true).catch(() => false);
+  comprobar('con el código bueno entra (da igual mayúsculas, espacios o guiones)', entra, entra ? '' : (await pgAc.evaluate(() => document.body.innerText + ' | ' + JSON.stringify(localStorage) + ' | ' + location.href)).replace(/\s+/g, ' ').slice(0, 300));
+  await pgAc.reload({ waitUntil: 'load' });
+  const sigue = await pgAc.waitForSelector('text=/Soy conductor|INGRESOS DEL DÍA|Facturado/', { timeout: 8000 }).then(() => true).catch(() => false);
+  comprobar('y no lo vuelve a pedir en ese móvil', sigue);
+  comprobar('el código no se guarda tal cual en el móvil', !/LIBRE2741/i.test(await pgAc.evaluate(() => JSON.stringify(localStorage))));
+  comprobar('código de acceso sin errores', errAc.length === 0, errAc.join(' | '));
+  await ctxAc.close();
+  // Quien ya tenía cuentas en la web ve que siguen ahí.
+  const ctxAc2 = await b.newContext({ viewport: { width: 390, height: 800 }, locale: 'es-ES', serviceWorkers: 'block' });
+  await ctxAc2.addInitScript(() => { try { localStorage.setItem('tc_qa_acceso', '1'); localStorage.setItem('tc_days', JSON.stringify({ '2026-11-20': { taximetro: 150 } })); } catch {} });
+  const pgAc2 = await ctxAc2.newPage();
+  await pgAc2.goto('http://localhost:8080/index.html', { waitUntil: 'load' });
+  await pgAc2.waitForSelector('text=TXpro está en pruebas');
+  comprobar('a quien ya tenía cuentas le dice que siguen guardadas', (await pgAc2.getByText('Tus cuentas siguen guardadas').count()) === 1);
+  await ctxAc2.close();
+  // La app de Google Play no pide código.
+  const ctxPlay = await b.newContext({ viewport: { width: 390, height: 800 }, locale: 'es-ES', serviceWorkers: 'block' });
+  await ctxPlay.addInitScript(() => { try { localStorage.setItem('tc_qa_acceso', '1'); } catch {} if (!sessionStorage.getItem('qa_sin_play')) Object.defineProperty(Document.prototype, 'referrer', { configurable: true, get: () => 'android-app://com.txpro.cuentas/' }); });
+  const pgPlay = await ctxPlay.newPage();
+  await pgPlay.goto('http://localhost:8080/index.html', { waitUntil: 'load' });
+  const playDentro = await pgPlay.waitForSelector('text=/Soy conductor|INGRESOS DEL DÍA|Facturado/', { timeout: 8000 }).then(() => true).catch(() => false);
+  comprobar('abierta desde la app de Google Play, entra sin código', playDentro && (await pgPlay.getByText('TXpro está en pruebas').count()) === 0);
+  await pgPlay.evaluate(() => sessionStorage.setItem('qa_sin_play', '1')); await pgPlay.reload({ waitUntil: 'load' });
+  const playSigue = await pgPlay.waitForSelector('text=/Soy conductor|INGRESOS DEL DÍA|Facturado/', { timeout: 8000 }).then(() => true).catch(() => false);
+  comprobar('y lo recuerda aunque se reabra', playSigue);
+  await ctxPlay.close();
 
   console.log('\n— MODO OSCURO —');
   const fondo = (pg) => pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
