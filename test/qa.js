@@ -303,6 +303,9 @@ const { chromium } = require('playwright');
     return false;
   };
   comprobar('se llega a diciembre', await irAlMes('diciembre de 2026'));
+  // En el mes en curso el mapa abre en el día de hoy: se pide el mes entero.
+  const mesEntero = async (pg) => { const b = pg.getByRole('button', { name: 'Todo el mes', exact: true }); if (await b.count()) { await b.first().click(); await pg.waitForTimeout(300); } };
+  await mesEntero(p);
   const dic = await p.locator('body').innerText();
   comprobar('ya no hay tarjeta de días fuertes abajo', !/d[ÍI]as fuertes/i.test(dic));
   comprobar('lo de toda Madrid va en el mapa', /En toda Madrid:[^\n]*Nochevieja/.test(dic));
@@ -404,6 +407,7 @@ const { chromium } = require('playwright');
   await ps.getByRole('button', { name: /Calendario/ }).click();
   await ps.waitForTimeout(600);
   await irAMes(ps, '2026-12');
+  await mesEntero(ps);
   comprobar('los días fuertes siguen ahí sin cobertura', (await ps.locator('body').innerText()).includes('Nochevieja'));
   comprobar('y el mapa también', (await ps.getByText('Dónde es').count()) > 0);
   await sinRed.close();
@@ -1002,9 +1006,11 @@ const { chromium } = require('playwright');
   ] };
   const listaDiesel = { ListaEESSPrecio: [eess({ id: '9', rotulo: 'SOLO DIESEL', dir: 'CALLE NUEVE, 9', lat: '40,405000', lon: '-3,690000', precio: '1,555' })] };
   const pedidasGas = [];
-  let gasCortado = false;
-  const rutaGas = async (c) => c.route('**/ServiciosRESTCarburantes/**', (r) => {
-    const id = r.request().url().split('/').pop(); pedidasGas.push(id);
+  let gasCortado = false, gasNuevoCaido = false; const sitiosGas = [];
+  const rutaGas = async (c) => c.route(/\/ServiciosR(EST|est)Carburantes\//, (r) => {
+    const url = r.request().url(); const nuevo = url.includes('energia.serviciosmin.gob.es'); sitiosGas.push(nuevo ? 'nuevo' : 'viejo');
+    if (gasNuevoCaido && nuevo) return r.fulfill({ status: 503, contentType: 'text/html', body: 'Service Unavailable' });
+    const id = url.split('/').pop(); pedidasGas.push(id);
     if (gasCortado) return r.abort();
     return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(id === '4' ? listaDiesel : listaGas) });
   });
@@ -1043,6 +1049,12 @@ const { chromium } = require('playwright');
   gasCortado = false;
   await pgas.getByRole('button', { name: 'Reintentar' }).click(); await pgas.waitForSelector('[aria-label="La más barata"]');
   comprobar('al volver la cobertura, reintentar funciona', /1,300/.test(await pgas.getByLabel('La más barata').innerText()));
+  comprobar('pide los precios primero al sitio nuevo del Ministerio', sitiosGas.length > 0 && sitiosGas[0] === 'nuevo', sitiosGas.join(','));
+  // Si el sitio nuevo del Ministerio está caído, los precios llegan del viejo.
+  gasNuevoCaido = true; sitiosGas.length = 0;
+  await pgas.getByRole('button', { name: 'Actualizar precios' }).click(); await pgas.waitForTimeout(800);
+  comprobar('si un sitio del Ministerio está caído, los saca del otro sin avisar de error', sitiosGas.join(',') === 'nuevo,viejo' && (await pgas.locator('[role="alert"]').count()) === 0 && /1,300/.test(await pgas.getByLabel('La más barata').innerText()), sitiosGas.join(','));
+  gasNuevoCaido = false;
   await pgas.getByRole('button', { name: '‹ Gastos' }).click(); await pgas.waitForTimeout(250);
   comprobar('y se vuelve a Gastos', /Nuevo gasto/i.test(await pgas.locator('body').innerText()));
   comprobar('gasolineras sin errores', errGas.length === 0, errGas.join(' | '));

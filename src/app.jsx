@@ -791,7 +791,12 @@ const DayTable = ({ rows, etiqueta, mensual, empresa }) => (
 // lista entera de la Comunidad de Madrid para un combustible y busca aquí
 // dentro: la ubicación del conductor no sale del móvil.
 // ═══════════════════════════════════════════════════════════════════════════
-const GAS_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvinciaProducto/28/";
+// El Ministerio sirve los mismos precios desde dos sitios; si uno está caído
+// (pasa a veces), se prueba el otro.
+const GAS_URLS = [
+  "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvinciaProducto/28/",
+  "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvinciaProducto/28/",
+];
 const GAS_KEY = "tc_gas";             // lo que eligió: combustible, distancia, orden
 const GAS_DATOS_KEY = "tc_gas_datos"; // la última lista, para abrir sin cobertura
 const GAS_CADUCA = 30 * 60 * 1000;    // el Ministerio renueva cada media hora
@@ -831,17 +836,24 @@ const leerGasDatos = () => {
   const estaciones = d.estaciones.filter((e) => e && Number.isFinite(e.precio) && Number.isFinite(e.lat) && Number.isFinite(e.lon) && typeof e.rotulo === "string");
   return estaciones.length ? { comb: d.comb, hora: d.hora, estaciones } : null;
 };
-const descargarGasolineras = async (comb) => {
+const bajarDe = async (url) => {
   const corte = typeof AbortController === "function" ? new AbortController() : null;
-  const reloj = corte ? setTimeout(() => corte.abort(), 25000) : null;
+  const reloj = corte ? setTimeout(() => corte.abort(), 15000) : null;
   try {
-    const res = await fetch(GAS_URL + comb, { headers: { Accept: "application/json" }, cache: "no-store", ...(corte ? { signal: corte.signal } : {}) });
+    const res = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store", ...(corte ? { signal: corte.signal } : {}) });
     if (!res.ok) throw new Error("sin respuesta");
     const crudo = await res.json();
     const estaciones = limpiarEstaciones(crudo && crudo.ListaEESSPrecio);
     if (!estaciones.length) throw new Error("lista vacía");
-    return { comb, hora: Date.now(), estaciones };
+    return estaciones;
   } finally { if (reloj) clearTimeout(reloj); }
+};
+const descargarGasolineras = async (comb) => {
+  let fallo = null;
+  for (const base of GAS_URLS) {
+    try { return { comb, hora: Date.now(), estaciones: await bajarDe(base + comb) }; } catch (e) { fallo = e; }
+  }
+  throw fallo || new Error("sin respuesta");
 };
 const distanciaKm = (a, b) => {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
