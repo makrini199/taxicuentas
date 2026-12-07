@@ -303,6 +303,9 @@ const { chromium } = require('playwright');
     return false;
   };
   comprobar('se llega a diciembre', await irAlMes('diciembre de 2026'));
+  // En el mes en curso el mapa abre en el día de hoy: se pide el mes entero.
+  const mesEntero = async (pg) => { const b = pg.getByRole('button', { name: 'Todo el mes', exact: true }); if (await b.count()) { await b.first().click(); await pg.waitForTimeout(300); } };
+  await mesEntero(p);
   const dic = await p.locator('body').innerText();
   comprobar('ya no hay tarjeta de días fuertes abajo', !/d[ÍI]as fuertes/i.test(dic));
   comprobar('lo de toda Madrid va en el mapa', /En toda Madrid:[^\n]*Nochevieja/.test(dic));
@@ -404,6 +407,7 @@ const { chromium } = require('playwright');
   await ps.getByRole('button', { name: /Calendario/ }).click();
   await ps.waitForTimeout(600);
   await irAMes(ps, '2026-12');
+  await mesEntero(ps);
   comprobar('los días fuertes siguen ahí sin cobertura', (await ps.locator('body').innerText()).includes('Nochevieja'));
   comprobar('y el mapa también', (await ps.getByText('Dónde es').count()) > 0);
   await sinRed.close();
