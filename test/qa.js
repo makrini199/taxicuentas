@@ -293,16 +293,8 @@ const { chromium } = require('playwright');
   await p.getByRole('button', { name: /Calendario/ }).click();
   await p.waitForTimeout(800);
   // El calendario arranca en el mes de hoy; hay que plantarse en diciembre.
-  const irAlMes = async (ym) => {
-    for (let i = 0; i < 24; i++) {
-      const cab = await p.locator('body').innerText();
-      if (new RegExp(ym, 'i').test(cab)) return true;
-      await p.getByLabel('Mes siguiente').click();
-      await p.waitForTimeout(200);
-    }
-    return false;
-  };
-  comprobar('se llega a diciembre', await irAlMes('diciembre de 2026'));
+  await irAMes(p, '2026-12');
+  comprobar('se llega a diciembre', /diciembre de 2026/i.test(await p.locator('body').innerText()));
   // En el mes en curso el mapa abre en el día de hoy: se pide el mes entero.
   const mesEntero = async (pg) => { const b = pg.getByRole('button', { name: 'Todo el mes', exact: true }); if (await b.count()) { await b.first().click(); await pg.waitForTimeout(300); } };
   await mesEntero(p);
