@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15",
+  "actualizado": "2027-01-01",
   "aviso": "Días fuertes en Madrid. Cada evento va en la NOCHE en que pasa: una salida de las 00:00 del viernes se apunta el jueves. Comprobar con: npm run eventos",
   "lugares": {
     "Bernabéu": [40.4531, -3.6883],
@@ -18,7 +18,8 @@
     "Fabrik · Humanes": [40.2585, -3.8165],
     "Hipódromo de la Zarzuela": [40.4683, -3.7832],
     "La Cubierta · Leganés": [40.335, -3.774],
-    "Autocine Madrid": [40.4868, -3.6843]
+    "Autocine Madrid": [40.4868, -3.6843],
+    "Cerro del Espino · Majadahonda": [40.4647, -3.8775]
   },
   "eventos": [
     {"fecha": "2026-09-25", "hasta": "2026-09-27", "titulo": "Shakira", "lugar": "Iberdrola Music · Villaverde", "tipo": "concierto", "nota": "Uno cada noche. Punto de recogida de Uber: C. de San Ezequiel, 10."},
@@ -156,15 +157,21 @@
 
     {"fecha": "2027-01-01", "titulo": "Año Nuevo", "lugar": "Madrid", "tipo": "fiesta", "nota": "Viernes. La madrugada es la buena; el día, muerto."},
     {"fecha": "2027-01-02", "titulo": "Rayo · Atlético", "lugar": "Estadio de Vallecas", "tipo": "futbol", "hora": "14:00"},
-    {"fecha": "2027-01-03", "titulo": "Real Madrid · Getafe", "lugar": "Bernabéu", "tipo": "futbol", "nota": "Hora por confirmar."},
+    {"fecha": "2027-01-03", "titulo": "Real Madrid · Getafe", "lugar": "Bernabéu", "tipo": "futbol", "hora": "16:15"},
     {"fecha": "2027-01-05", "titulo": "Cabalgata de Reyes", "lugar": "Centro de Madrid", "tipo": "fiesta", "nota": "Martes. Cortes de calles en el centro desde la tarde."},
+    {"fecha": "2027-01-05", "titulo": "Rayo Majadahonda · Atlético (Copa)", "lugar": "Cerro del Espino · Majadahonda", "tipo": "futbol", "hora": "21:00", "nota": "Mismo día que la Cabalgata."},
     {"fecha": "2027-01-06", "titulo": "Reyes", "lugar": "Madrid", "tipo": "fiesta", "nota": "Miércoles. Comidas familiares al mediodía."},
     {"fecha": "2027-01-07", "titulo": "Real Madrid · Olympiacos (baloncesto)", "lugar": "Movistar Arena", "tipo": "deporte", "hora": "20:45"},
     {"fecha": "2027-01-08", "titulo": "Carolina Durante", "lugar": "Movistar Arena", "tipo": "concierto"},
-    {"fecha": "2027-01-10", "titulo": "Leganés · Eibar", "lugar": "Butarque · Leganés", "tipo": "futbol", "nota": "Hora por confirmar."},
+    {"fecha": "2027-01-09", "titulo": "Atlético · Racing", "lugar": "Metropolitano", "tipo": "futbol", "hora": "14:00"},
+    {"fecha": "2027-01-09", "titulo": "Real Madrid · Levante", "lugar": "Bernabéu", "tipo": "futbol", "hora": "21:00"},
+    {"fecha": "2027-01-10", "titulo": "Leganés · Eibar", "lugar": "Butarque · Leganés", "tipo": "futbol", "hora": "20:00"},
     {"fecha": "2027-01-12", "hasta": "2027-01-14", "titulo": "Promogift y C!Print", "lugar": "IFEMA", "tipo": "feria", "nota": "Ferias profesionales de regalo promocional e impresión."},
     {"fecha": "2027-01-14", "titulo": "Real Madrid · Anadolu Efes (baloncesto)", "lugar": "Movistar Arena", "tipo": "deporte", "hora": "20:45"},
     {"fecha": "2027-01-16", "titulo": "Mikel Erentxun", "lugar": "Movistar Arena", "tipo": "concierto"},
+    {"fecha": "2027-01-16", "titulo": "Atlético · Real Sociedad", "lugar": "Metropolitano", "tipo": "futbol", "hora": "16:15", "nota": "Puede cambiar de día u hora por la Copa."},
+    {"fecha": "2027-01-17", "titulo": "Getafe · Athletic", "lugar": "Coliseum · Getafe", "tipo": "futbol", "hora": "14:00", "nota": "Puede cambiar de día u hora por la Copa."},
+    {"fecha": "2027-01-17", "titulo": "Rayo · Sevilla", "lugar": "Estadio de Vallecas", "tipo": "futbol", "hora": "18:30", "nota": "Puede cambiar de día u hora por la Copa."},
     {"fecha": "2027-01-19", "titulo": "Real Madrid · LASK (Champions)", "lugar": "Bernabéu", "tipo": "futbol", "hora": "21:00"},
     {"fecha": "2027-01-19", "hasta": "2027-01-20", "titulo": "Muse", "lugar": "Movistar Arena", "tipo": "concierto", "hora": "20:30", "nota": "Uno cada noche."},
     {"fecha": "2027-01-20", "hasta": "2027-01-24", "titulo": "FITUR", "lugar": "IFEMA", "tipo": "feria", "nota": "La gran feria de turismo: del 20 al 22 solo profesionales (10:00-19:00); el 23 y el 24, también público. Mucho movimiento con el aeropuerto."},
@@ -173,6 +180,8 @@
     {"fecha": "2027-01-23", "titulo": "Barry B", "lugar": "Movistar Arena", "tipo": "concierto"},
     {"fecha": "2027-01-26", "hasta": "2027-01-28", "titulo": "Tini", "lugar": "Movistar Arena", "tipo": "concierto", "hora": "20:00", "nota": "Uno cada noche."},
     {"fecha": "2027-01-27", "titulo": "Atlético · Fenerbahçe (Champions)", "lugar": "Metropolitano", "tipo": "futbol", "hora": "21:00"},
-    {"fecha": "2027-02-03", "hasta": "2027-02-07", "titulo": "Intergift, Bisutex y MOMAD", "lugar": "IFEMA", "tipo": "feria", "nota": "Ferias de regalo, bisutería y moda: mucho profesional de fuera, con aeropuerto y hoteles."}
+    {"fecha": "2027-02-01", "hasta": "2027-02-03", "titulo": "Madrid Fusión", "lugar": "IFEMA", "tipo": "feria", "nota": "Congreso de alta cocina: cocineros y prensa de fuera, con hoteles y aeropuerto."},
+    {"fecha": "2027-02-03", "hasta": "2027-02-07", "titulo": "Intergift, Bisutex y MOMAD", "lugar": "IFEMA", "tipo": "feria", "nota": "Ferias de regalo, bisutería y moda: mucho profesional de fuera, con aeropuerto y hoteles."},
+    {"fecha": "2027-02-04", "titulo": "Real Madrid · Paris (baloncesto)", "lugar": "Movistar Arena", "tipo": "deporte", "hora": "20:45"}
   ]
 }
